@@ -1,0 +1,21 @@
+name: build
+on:
+  push:
+    branches: [release]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          IMG=ghcr.io/nettech-shifat/demo-app
+          docker build --provenance=false -t $IMG:${GITHUB_SHA::7} -t $IMG:latest .
+          docker push --all-tags $IMG
